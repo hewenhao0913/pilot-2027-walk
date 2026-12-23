@@ -205,6 +205,9 @@ for(let x of [-5,5]){let l=new T.PointLight(0xb8a1ff,38,11,1.65);l.position.set(
 for(let x of [-15,0,15]){let l=new T.PointLight(0xffdfb4,17,10,1.7);l.position.set(x,4,50);S.add(l)}
 function detail(x,z){$('jump').title='目前位置 '+x.toFixed(1)+' / '+z.toFixed(1)}
 
+const brand=new Image()
+brand.src='./tenchen.png'
+await brand.decode().catch(()=>{})
 function panel(name,x,y,z,w,h,a,px=0,py=0,sub='天成醫療體系',distance=0){
  let normal=[sin(a),cos(a)],id=screens.length,ratio=px?px/py:w/h
  add(x-normal[0]*.075,y,z-normal[1]*.075,w+.16,h+.16,.12,dark,a)
@@ -219,7 +222,11 @@ function panel(name,x,y,z,w,h,a,px=0,py=0,sub='天成醫療體系',distance=0){
  for(let j=0;j<180;j++){g.fillStyle='#ffdc9077';g.fillRect(rand()*b,rand()*H,rand()*H*.007,rand()*H*.007)}
  g.fillStyle='#ffedbe';g.textAlign='center';g.textBaseline='middle'
  function word(str,size,t){g.font='bold '+min(size*H,b*.15)+'px serif';g.fillText(str,b/2,H*t,b*.87)}
- word(sub,.12,.22);word('2027',.21,.43);word('天成旺年會',.25,.67);g.restore()
+ if(sub==='天成醫療體系'&&brand.width){
+ const ratioLogo=brand.width/brand.height,lw=min(b*.78,H*.145*ratioLogo),lh=lw/ratioLogo
+ g.drawImage(brand,(b-lw)/2,H*.22-lh/2,lw,lh)
+ }else word(sub,.12,.22);
+ word('2027',.21,.43);word('天成旺年會',.25,.67);g.restore()
  }
  screens.push({name,x,y,z,w,h,a,normal,px,py,base,mesh,distance:distance||max(3,w*.93),config:blank()})
  $('which').add(new Option(name,id));update(id)
@@ -441,14 +448,19 @@ async function initializeArt(){
 }
 $('recover').onclick=async()=>{if(localBackup&&confirm('用先前的本機草稿取代目前預覽？不會改動公開網站。')){await restore(localBackup,false);persist()}}
 function diffIDs(){return screens.map((p,i)=>JSON.stringify(p.config)!==JSON.stringify(baseline.art[i])?i:-1).filter(i=>i>=0)}
-function review(){
+async function review(){
+ if(saving)return
  if(!baseline){alert('尚未載入線上版本，請等候或重新整理。');return}
  let ids=diffIDs()
  if(!ids.length){alert('目前圖稿與線上版相同。');return}
  $('changes').textContent=ids.map(i=>screens[i].name).join('、')
- $('publishMsg').textContent=''
- $('sendArt').disabled=false
- $('publish').showModal()
+ let token=await savedKey().catch(()=>'')
+ $('keepOption').hidden=false;$('keepKey').checked=false
+ showPublish(false)
+ if(token){
+ $('credentials').hidden=true;$('sendArt').hidden=true
+ await submitArt(token,false,false)
+ }
 }
 $('publishEdit').onclick=$('publishProject').onclick=review
 $('cancelArt').onclick=()=>$('publish').close()
@@ -486,17 +498,74 @@ async function publishArt(key){
  if(db)db.transaction('art','readwrite').objectStore('art').delete(1)
  say('已公開儲存 · '+new Date(next.revision).toLocaleString('zh-TW'))
 }
-$('sendArt').onclick=async()=>{
- if(saving)return
- let token=$('authArt').value.trim();$('authArt').value=''
- let msg=$('publishMsg')
- if(!token.startsWith('github_pat_')){msg.textContent='請使用 GitHub fine-grained 權杖。';return}
- saving=true;$('cancelArt').disabled=$('sendArt').disabled=true;msg.textContent='正在儲存至 GitHub…'
- try{await publishArt(token);msg.textContent='已儲存到線上。其他人重新開啟原網址即可查看。若仍看到舊圖，請稍候再重新整理。'}
- catch(err){msg.textContent=err.message;$('sendArt').disabled=false}
- finally{token='';saving=false;$('cancelArt').disabled=false}
+function vault(op,value){
+ return new Promise((resolve,reject)=>{
+ if(!db)return reject(Error('無法使用本機儲存空間'))
+ const tx=db.transaction('art',op==='get'?'readonly':'readwrite'),s=tx.objectStore('art')
+ const req=op==='put'?s.put(value,'publisher'):s[op]('publisher')
+ tx.oncomplete=()=>resolve(req.result)
+ tx.onabort=()=>reject(Error('本機授權儲存失敗'))
+ })
 }
-if(!qa)initializeArt()
+async function remember(token){
+ const k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+ const iv=crypto.getRandomValues(new Uint8Array(12))
+ const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(token))
+ await vault('put',{k,iv,data})
+ await statusKey()
+}
+async function savedKey(){
+ let v=await vault('get')
+ if(!v)return ''
+ return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:v.iv},v.k,v.data))
+}
+async function statusKey(){
+ const has=!!await vault('get').catch(()=>null)
+ $('forgetKey').hidden=!has
+ $('setupKey').textContent=has?'更新發布授權':'設定發布授權'
+}
+$('forgetKey').onclick=async()=>{
+ if(confirm('解除這台瀏覽器的一鍵發布？如需撤銷權杖，請另至 GitHub 刪除。')){
+ await vault('delete');await statusKey();say('已移除本機授權。')
+ }
+}
+function showPublish(setup){
+ $('pubIntro').hidden=setup
+ $('pubTitle').textContent=setup?'設定發布授權':'儲存到線上'
+ $('credentials').hidden=false
+ $('sendArt').hidden=false
+ $('sendArt').textContent=setup?'儲存授權':'確認公開儲存'
+ $('sendArt').disabled=false
+ $('publishMsg').textContent=''
+ $('publish').showModal()
+ $('sendArt').onclick=async()=>{
+ let token=$('authArt').value.trim();$('authArt').value=''
+ if(!/^github_pat_[a-zA-Z0-9_]+$/.test(token)){$('publishMsg').textContent='請使用 GitHub fine-grained 權杖。';return}
+ await submitArt(token,setup,$('keepKey').checked||setup)
+ }
+}
+$('setupKey').onclick=()=>{$('changes').textContent='';$('keepKey').checked=true;$('keepOption').hidden=true;showPublish(true)}
+async function submitArt(token,setup,keep){
+ if(saving)return
+ const msg=$('publishMsg')
+ saving=true;$('cancelArt').disabled=$('sendArt').disabled=true
+ msg.textContent=setup?'正在檢查授權…':'正在儲存至 GitHub…'
+ try{
+ if(setup){
+ const r=await fetch(api+'?ref=main',{headers:{Authorization:'Bearer '+token},redirect:'error',cache:'no-store'})
+ if(!r.ok)throw Error('無法讀取專案，請確認授權。')
+ await remember(token)
+ msg.textContent='已儲存本機授權，未更動圖稿。下次按「儲存到線上」即可直接公開。'
+ }else{
+ await publishArt(token)
+ if(keep)await remember(token).catch(()=>{msg.textContent='已發布，但無法記住授權。'})
+ if(!msg.textContent.startsWith('已發布'))msg.textContent='已儲存到線上。重新開啟原網址即可查看。'
+ }
+ $('credentials').hidden=true;$('sendArt').hidden=true
+ }catch(err){msg.textContent=err.message;$('sendArt').disabled=false;$('sendArt').hidden=false;$('credentials').hidden=false}
+ finally{saving=false;$('cancelArt').disabled=false}
+}
+if(!qa)initializeArt().then(statusKey)
 function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 $('more').onclick=()=>{stop();$('project').showModal()};$('ok').onclick=()=>$('project').close()
 $('save').onclick=()=>download(new Blob([JSON.stringify(pack())],{type:'application/json'}),'天成旺年會3D.json')
