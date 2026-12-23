@@ -233,6 +233,7 @@ function panel(name,x,y,z,w,h,a,px=0,py=0,sub='天成醫療體系',distance=0){
 }
 function blank(){return {src:'',fit:'stretch',zoom:100,dx:0,dy:0,light:100}}
 function update(id){
+ if(screens[id].retired)return
  let p=screens[id],s=p.config,img=p.img||p.base,ratio=p.px?p.px/p.py:p.w/p.h
  let W=min(R.capabilities.maxTextureSize,small?(ratio>10?4096:ratio>1?(p.img?2048:900):(p.img?768:480)):8192,ratio>10?8192:ratio>1?max(1800,min(4096,img.width)):1200),H=Math.round(W/ratio)
  let a=p.buf||(p.buf=canvas(W,H));a.width=W;a.height=H;let g=a.getContext('2d')
@@ -244,9 +245,9 @@ function update(id){
 panel('主舞台 LED',0,3.1,.24,15.36,4.32,0,3840,1080)
 for(let s of [-1,1])panel(s<0?'舞台左屏':'舞台右屏',s*20.3,2.65,.25,5.44,3.36,0,1920,1080,'天成醫療體系',6.1)
 panel('後方長條 LED',0,4.86,46.72,48.64,1.92,PI,15792,624,'天成醫療體系',34)
-panel('大廳西側主背板',-13.34,1.77,66.8,7.4,3.54,-PI/2,0,0,'歡迎蒞臨',6.6)
+screens.push({retired:true,config:blank()}) // 保留舊專案索引，不建立電梯對面的背板
 panel('電梯旁橫屏',-27.77,4.12,67.1,3.05,1.68,PI/2,0,0,'活動資訊',5.1)
-panel('大廳東側背板',13.34,1.77,66.8,7.4,3.54,PI/2,0,0,'歡迎蒞臨',6.6)
+screens.push({retired:true,config:blank()}) // 保留舊專案索引，不建立電梯對面的背板
 panel('東端簽名背板',24.12,1.48,56.6,5.45,2.96,-PI/2,0,0,'貴賓簽到',5.15)
 panel('西端互動背板',-24.12,1.48,56.6,5.45,2.96,PI/2,0,0,'互動拍照',5.15)
 panel('東側大廳橫屏',27.77,4.12,67.1,3.05,1.68,-PI/2,0,0,'活動資訊',5.1)
@@ -288,7 +289,7 @@ function mapDraw(){
  g.fillStyle='#ddd8c9';for(let [a,b,w,d] of walls)g.fillRect(a-w,b-d,w*2,d*2)
  if(chairs){g.fillStyle='#98a3a6';for(let [a,b] of tables){g.beginPath();g.arc(a,b,.87,0,TAU);g.fill()}}
  for(let s of [-1,1]){g.fillStyle='#64e6ee';for(let j=0;j<3;j++)g.fillRect(s*27-1.1,63.52+j*2.59,2.2,1.96);g.font='bold 2px system-ui';g.fillText('電梯',s*25-2,73)}
- for(let p of screens){g.save();g.translate(p.x,p.z);g.rotate(-p.a);g.fillStyle='#f7c66e';g.fillRect(-p.w/2,-.36,p.w,.72);g.restore()}
+ for(let p of screens){if(p.retired)continue;g.save();g.translate(p.x,p.z);g.rotate(-p.a);g.fillStyle='#f7c66e';g.fillRect(-p.w/2,-.36,p.w,.72);g.restore()}
  if(auto){g.beginPath();for(let [a,b] of auto.path)g.lineTo(a,b);g.strokeStyle='#ffcf83';g.lineWidth=.42;g.stroke()}
  g.textAlign='center';g.font='bold 2.4px system-ui';g.fillStyle='#fff';g.fillText('舞 台',0,3);g.fillText('迎賓區',0,51);g.fillText('領 航 大 廳',0,74)
  g.save();g.translate(x,z);g.rotate(yaw);g.fillStyle='#60fff4';g.beginPath();g.moveTo(0,-2.4);g.lineTo(1.6,1.6);g.lineTo(0,.9);g.lineTo(-1.6,1.6);g.closePath();g.fill();g.restore()
@@ -370,7 +371,7 @@ function refresh(){
  $('dims').textContent=p.img?'圖檔 '+p.img.width+' × '+p.img.height+(p.px&&(p.img.width!==p.px||p.img.height!==p.py)?' · 規格不同':''):'目前為活動示意稿'
  for(let [k] of controls){$(k).value=s[k];$(k+'Val').textContent=s[k]+'%'}
 }
-function openPanel(id){if(!qa&&$('design').disabled)return;$("reference").hidden=true;stop();current=id;$('editor').hidden=false;refresh()}
+function openPanel(id){if(screens[id]?.retired)return;if(!qa&&$('design').disabled)return;$("reference").hidden=true;stop();current=id;$('editor').hidden=false;refresh()}
 $('design').onclick=()=>{openPanel(current);face()};$('which').onchange=e=>{openPanel(+e.target.value);face()};$('face').onclick=face
 $('closeEdit').onclick=()=>{$('editor').hidden=true;v.focus()}
 function apply(){update(current);dirty=true;persist()}
@@ -447,7 +448,7 @@ async function initializeArt(){
  }finally{$('design').disabled=false}
 }
 $('recover').onclick=async()=>{if(localBackup&&confirm('用先前的本機草稿取代目前預覽？不會改動公開網站。')){await restore(localBackup,false);persist()}}
-function diffIDs(){return screens.map((p,i)=>JSON.stringify(p.config)!==JSON.stringify(baseline.art[i])?i:-1).filter(i=>i>=0)}
+function diffIDs(){return screens.map((p,i)=>!p.retired&&JSON.stringify(p.config)!==JSON.stringify(baseline.art[i])?i:-1).filter(i=>i>=0)}
 async function review(){
  if(saving)return
  if(!baseline){alert('尚未載入線上版本，請等候或重新整理。');return}
@@ -468,6 +469,7 @@ $('publish').onclose=()=>{$('authArt').value=''}
 $('publish').oncancel=e=>{if(saving)e.preventDefault()}
 function artwork(){
  return screens.map((p,i)=>{
+ if(p.retired)return baseline.art[i]
  let {src,fit,zoom,dx,dy,light}=p.config
  if(src&&src!==baseline.art[i].src){
  let img=p.img,sc=min(1,(i===3?8192:4096)/max(img.width,img.height),Math.sqrt(4600000/(img.width*img.height)))
@@ -607,7 +609,7 @@ if(qa){
  v.onpointerdown;drag={i:1,m:false};v.onpointerup({pointerId:1,clientX:v.clientWidth*.5,clientY:v.clientHeight*.74})
  for(let k=0;k<60;k++)loop(last+35,true)
  check(z<36&&z>29,'點地前進')
- for(let j of [4,0,1,3,10,22,23]){
+ for(let j of [5,0,1,3,10,22,23]){
   openPanel(j);face();C.position.set(x,1.63,z);C.rotation.set(pitch,-yaw,0,'YXZ');R.render(S,C)
   let c=canvas(320,180),g=c.getContext('2d');g.fillStyle='#00ff22';g.fillRect(0,0,320,180)
   let file=new File([await new Promise(r=>c.toBlob(r))],'test.png',{type:'image/png'}),dt=new DataTransfer();dt.items.add(file)
