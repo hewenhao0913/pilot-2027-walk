@@ -148,10 +148,24 @@ for(let x=-28;x<=28;x+=2){add(x,3,76.77,1.94,5.94,.13,'#1a2228');add(x,3,76.61,.
  for(let j=0;j<16;j++)add(x+rand()*1.7-.86,rand()*1.4+.2,76.665,.038,.022,.02,rand()<.66?'!#fbd29a':'!#89a6cd')}
 for(let x=-18;x<=18;x+=6){wall(x,75.75,3,.86,'#504839',.4);add(x,.65,76.08,3,.49,.18,'#a9502d')}
 for(let s of [-1,1]){
- wall(24.51*s,54.93,.26,7.55,stone);wall(24.51*s,61.75,.26,6.1,stone)
- wall(24.51*s,66.87,.26,4.2,wood)
- for(let y of [1,4.15])add(24.32*s,y,65.5,.052,.36,3.5,metal)
- for(let x of [19.2,22.7,26.3]){add(x*s,1.4,76.36,1.59,2.8,.24,'#8a7d72');add(x*s,3.03,76.29,1.8,.28,.28,dark)}
+ wall(24.51*s,54.93,.26,7.55,stone);wall(24.51*s,60.75,.26,4.1,stone)
+ wall(28.72*s,67.1,1.34,8.6,wood)
+ const bronze=new T.MeshPhongMaterial({color:0x948578,shininess:40,specular:0xbbab96})
+ const steel=painted(256,256,(g,w,h)=>{let f=g.createLinearGradient(0,0,w,h*.32);['#6e6661','#cdc4b6','#948779','#d2cabb','#82786d'].forEach((v,i)=>f.addColorStop(i/4,v));g.fillStyle=f;g.fillRect(0,0,w,h);shade(g,w,h)},1,1,38)
+ for(let j=0;j<3;j++){
+  let z=64.52+j*2.59
+  add(s*28,1.47,z,.17,2.94,2.17,bronze)
+  add(s*27.89,1.31,z,.08,2.62,1.85,dark)
+  for(let d of [-1,1]){
+   add(s*27.83,1.28,z+d*.449,.08,2.56,.883,steel)
+   add(s*27.88,1.48,z+d*1.051,.11,2.96,.036,warm)
+  }
+  add(s*27.81,2.79,z,.06,.25,.74,dark)
+  let led=painted(320,100,(g,w,h)=>{g.fillStyle='#15181b';g.fillRect(0,0,w,h);g.font='bold 62px sans-serif';g.fillStyle='#ffeac1';g.textAlign='center';g.fillText((s<0?'W':'E')+(j+1)+'   ▲ 5',160,72)})
+  add(s*27.76,2.79,z,.05,.246,.72,led)
+  add(s*27.9,1.24,z+1.22,.18,.42,.14,dark);add(s*27.79,1.23,z+1.22,.05,.065,.065,warm)
+  add(s*27.6,.006,z,.5,.017,1.91,bronze)
+ }
  for(let i of [0,1]){let x=s*(19.91+i*3.05);add(x,3,62.82,.14,6,.2,dark)}
  wall(s*18.82,62.85,1.64,.27,wood);wall(s*23.87,62.85,1.78,.27,wood)
  add(s*21.32,4.55,62.85,3.56,2.9,.28,wood);wall(s*21.25,62.85,.15,.27,dark,3.2)
@@ -224,13 +238,16 @@ panel('主舞台 LED',0,3.1,.24,15.36,4.32,0,3840,1080)
 for(let s of [-1,1])panel(s<0?'舞台左屏':'舞台右屏',s*20.3,2.65,.25,5.44,3.36,0,1920,1080,'天成醫療體系',6.1)
 panel('後方長條 LED',0,4.86,46.72,48.64,1.92,PI,15792,624,'天成醫療體系',34)
 panel('大廳西側主背板',-13.34,1.77,66.8,7.4,3.54,-PI/2,0,0,'歡迎蒞臨',6.6)
-panel('電梯旁橫屏',-24.15,3.05,65.2,3.05,1.68,PI/2,0,0,'活動資訊',5.1)
+panel('電梯旁橫屏',-27.77,4.12,67.1,3.05,1.68,PI/2,0,0,'活動資訊',5.1)
 panel('大廳東側背板',13.34,1.77,66.8,7.4,3.54,PI/2,0,0,'歡迎蒞臨',6.6)
 panel('東端簽名背板',24.12,1.48,56.6,5.45,2.96,-PI/2,0,0,'貴賓簽到',5.15)
 panel('西端互動背板',-24.12,1.48,56.6,5.45,2.96,PI/2,0,0,'互動拍照',5.15)
-panel('東側大廳橫屏',24.15,3.05,65.2,3.05,1.68,-PI/2,0,0,'活動資訊',5.1)
+panel('東側大廳橫屏',27.77,4.12,67.1,3.05,1.68,-PI/2,0,0,'活動資訊',5.1)
 for(let u of [-23,-18.4,-10.2,-2.6,5.25,11.5,18.4,23])panel('廳門直屏 '+(u<0?'西':'東')+abs(u).toFixed(1)+'m',u,1.8,47.33,.83,1.3,0,0,0,'宴會廳',2.75)
 for(let u of [-15.2,-8.2,8.2,15.2])panel('包廂側直屏 '+(u<0?'西':'東')+abs(u).toFixed(1)+'m',u,1.84,54.55,.83,1.3,PI,0,0,'迎賓接待',2.8)
+wall(-20.3,70.3,7.7,.24,dark,3.18)
+panel('西側獨立看板・正面',-20.3,1.61,70.11,7.52,3.04,PI,0,0,'迎賓接待區',5.9)
+panel('西側獨立看板・背面',-20.3,1.61,70.49,7.52,3.04,0,0,0,'領航大廳',4.68)
 for(let {geo,m,furniture,arr} of batches.values()){
  let inst=new T.InstancedMesh(geo,m,arr.length);arr.forEach((a,i)=>inst.setMatrixAt(i,a));S.add(inst);if(furniture)furn.push(inst)
 }
@@ -241,9 +258,10 @@ const routes=[
 [[-22.1,68],[-22.1,51.4],[-20.5,50.8],[-1.4,50.8],[0,49.6],[0,44],[0,25],[0,8.2]],
 [[-20,66],[-15,66],[-13.8,72.8],[13.6,72.8],[16,68],[22.1,66],[22.1,51.6],[20,50],[-20,50],[-22.1,51.6],[-22.1,66],[-20,66]]]
 let places=[['廳內入口',0,44,0],['中央紅毯',0,24,0],['主舞台前',0,8,0],['後方長屏',0,19,PI],['領航大廳',-12,73,PI/2],['西側入口',-22.1,67,0],['東側入口',22.1,67,0],['迎賓長廊',-20,50,PI/2],['紅幕入口',1,51,0],['西廊',-27,45,0],['東廊',27,12,PI]]
+places.push(['西側三部電梯',-23.1,67, -PI/2],['東側三部電梯',23.1,67,PI/2],['看板正面',-20.3,64.2,PI],['看板背面',-20.3,75.2,0])
 places.forEach(([name],i)=>$('jump').add(new Option('前往　'+name,i)))
 $('jump').onchange=e=>{let [,a,b,t]=places[e.target.value];teleport(a,b,t);e.target.blur()}
-function stop(){auto=null;$('stop').hidden=true;$('hint').hidden=true}
+function stop(){goal=hover=null;dirty=true;auto=null;$('stop').hidden=true;$('hint').hidden=true}
 function teleport(a,b,t,p=0){stop();x=a;z=b;yaw=t;pitch=p;dirty=true}
 function start(i){$("reference").hidden=true;$('editor').hidden=true;let path=routes[i];teleport(...path[0],i?1.57:0);auto={path,n:1,offset:0};$('stop').hidden=false;$('hint').hidden=false;$('hint').textContent=(i?'外圈':'內穿')+'導覽中 · 拖曳環視或按移動鍵接手'}
 $('inner').onclick=()=>start(0);$('outer').onclick=()=>start(1);$('stop').onclick=stop
@@ -260,6 +278,7 @@ function mapDraw(){
  g.setTransform(6.6,0,0,6.6,200,12);g.fillStyle='#192d36';g.fillRect(-31,-2,62,82);g.fillStyle='#344957';g.fillRect(-29,0,58,77);g.fillStyle='#566372';g.fillRect(-hall,0,2*hall,47)
  g.fillStyle='#ddd8c9';for(let [a,b,w,d] of walls)g.fillRect(a-w,b-d,w*2,d*2)
  if(chairs){g.fillStyle='#98a3a6';for(let [a,b] of tables){g.beginPath();g.arc(a,b,.87,0,TAU);g.fill()}}
+ for(let s of [-1,1]){g.fillStyle='#64e6ee';for(let j=0;j<3;j++)g.fillRect(s*27-1.1,63.52+j*2.59,2.2,1.96);g.font='bold 2px system-ui';g.fillText('電梯',s*25-2,73)}
  for(let p of screens){g.save();g.translate(p.x,p.z);g.rotate(-p.a);g.fillStyle='#f7c66e';g.fillRect(-p.w/2,-.36,p.w,.72);g.restore()}
  if(auto){g.beginPath();for(let [a,b] of auto.path)g.lineTo(a,b);g.strokeStyle='#ffcf83';g.lineWidth=.42;g.stroke()}
  g.textAlign='center';g.font='bold 2.4px system-ui';g.fillStyle='#fff';g.fillText('舞 台',0,3);g.fillText('迎賓區',0,51);g.fillText('領 航 大 廳',0,74)
@@ -272,23 +291,61 @@ window.onkeydown=e=>{if($('project').open||e.target.matches('input')||e.ctrlKey|
 window.onkeyup=e=>key(e.key.toLowerCase(),false);window.onblur=()=>{keys={};drag=null}
 for(let el of document.querySelectorAll('[data-key]')){el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);key(el.dataset.key,true)};el.onlostpointercapture=()=>key(el.dataset.key,false)}
 let v=$('view'),ray=new T.Raycaster()
-v.onpointerdown=e=>{v.setPointerCapture(e.pointerId);drag={i:e.pointerId,a:e.clientX,b:e.clientY,t:yaw,p:pitch,o:auto?.offset||0,m:false}}
+const markCtx=canvas(256,256),pen=markCtx.getContext('2d')
+for(let outline of [true,false]){
+ pen.strokeStyle=outline?'#092638b5':'#ffffff';pen.lineCap='round';pen.lineJoin='round';pen.lineWidth=outline?21:10
+ pen.beginPath();pen.arc(128,128,105,0,TAU);pen.stroke()
+ for(let k of [0,49]){pen.beginPath();pen.moveTo(78,112+k);pen.lineTo(128,75+k);pen.lineTo(178,112+k);pen.stroke()}
+}
+const arrow=new T.Mesh(new T.PlaneGeometry(1.14,1.14),new T.MeshBasicMaterial({map:texture(markCtx),transparent:true,depthWrite:false}))
+arrow.rotation.x=-PI/2;arrow.raycast=()=>{};S.add(arrow)
+let goal=null,hover=null
+function pointAt(u,w){
+ ray.setFromCamera(new T.Vector2(u/v.clientWidth*2-1,1-w/v.clientHeight*2),C)
+ let d=ray.ray.direction,len=hypot(d.x,d.z)
+ if(d.y>=-.025||len<.02)return null
+ let dist=min(12,-1.61*len/d.y),end=null
+ for(let j=.06;j<=dist;j+=.06){
+  let a=x+j*d.x/len,b=z+j*d.z/len
+  if(!free(a,b))break
+  end=[a,b]
+ }
+ return end
+}
+function marker(){
+ let dest=goal||hover||pointAt(v.clientWidth*.5,v.clientHeight*.75)
+ arrow.visible=!!dest&&!auto&&$('editor').hidden&&hypot(dest[0]-x,dest[1]-z)>.48
+ if(arrow.visible){arrow.position.set(dest[0],.048,dest[1]);arrow.rotation.z=-Math.atan2(dest[0]-x,z-dest[1]);arrow.scale.setScalar(clamp(hypot(dest[0]-x,dest[1]-z)*.23,.62,1.55))}
+}
+v.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!drag&&!auto&&!goal){hover=pointAt(e.clientX,e.clientY);dirty=true}})
+v.addEventListener('pointerleave',()=>{hover=null;dirty=true})
+function advance(dt){
+ if(!goal)return
+ let [a,b]=goal,l=hypot(a-x,b-z),f=min(1,dt*clamp(l*4,1,4.4)/max(l,.001))
+ let u=x+(a-x)*f,w=z+(b-z)*f
+ if(free(u,w)){x=u;z=w}else goal=null
+ if(f===1)goal=null
+ dirty=true
+}
+
+v.onpointerdown=e=>{hover=null;v.setPointerCapture(e.pointerId);drag={i:e.pointerId,a:e.clientX,b:e.clientY,t:yaw,p:pitch,o:auto?.offset||0,m:false}}
 v.onpointermove=e=>{if(drag?.i!==e.pointerId)return;let dx=e.clientX-drag.a,dy=e.clientY-drag.b;if(hypot(dx,dy)>4)drag.m=true;if(!drag.m)return
  let scale=1.8/innerHeight;pitch=clamp(drag.p+dy*scale,-1.36,1.36);if(auto)auto.offset=drag.o-dx*scale;else yaw=drag.t-dx*scale;dirty=true}
 v.onpointercancel=()=>drag=null
 v.onpointerup=e=>{if(drag?.i!==e.pointerId)return;let click=!drag.m;drag=null;if(!click)return
  ray.setFromCamera(new T.Vector2(e.clientX/v.clientWidth*2-1,1-e.clientY/v.clientHeight*2),C)
- let hit=ray.intersectObjects(S.children,false)[0];if(hit?.object.userData.id!==undefined)openPanel(hit.object.userData.id)}
+ let hit=ray.intersectObjects(S.children,false)[0];if(hit?.object.userData.id!==undefined)openPanel(hit.object.userData.id)
+ else{let dest=pointAt(e.clientX,e.clientY);stop();goal=dest}}
 function loop(now,testing=false){
  let dt=clamp((now-last)/1000,0,.08);last=now
- if(auto){
+ advance(dt);if(auto){
  let [a,b]=auto.path[auto.n],len=hypot(a-x,b-z),t=min(1,dt*1.85/max(len,.001)),heading=Math.atan2(a-x,z-b)+auto.offset
  yaw+=Math.atan2(sin(heading-yaw),cos(heading-yaw))*min(1,dt*4);x+=(a-x)*t;z+=(b-z)*t;if(t===1&&++auto.n===auto.path.length){if(auto.path===routes[0])yaw=0;stop()};dirty=true
  }else{
  let f=+(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0),l=+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),turn=+!!keys.e-!!keys.q
  if(f||l||turn){yaw+=turn*dt*1.65;let speed=(keys.shift?7:3.1)*dt/max(1,hypot(f,l)),a=x+speed*(f*sin(yaw)+l*cos(yaw)),b=z+speed*(-f*cos(yaw)+l*sin(yaw));if(free(a,z))x=a;if(free(x,b))z=b;dirty=true}
  }
- if(dirty&&!testing){C.position.set(x,1.63,z);C.rotation.set(pitch,-yaw,0,'YXZ');detail(x,z);R.render(S,C);mapDraw();dirty=false}
+ if(dirty&&!testing){C.position.set(x,1.63,z);C.rotation.set(pitch,-yaw,0,'YXZ');C.updateMatrixWorld();marker();detail(x,z);R.render(S,C);mapDraw();dirty=false}
  if(!testing)requestAnimationFrame(loop)
 }
 window.addEventListener('resize',()=>dirty=true)
@@ -324,6 +381,7 @@ async function restore(data,manual){
  if(!confirm('舊版點位已更新。保留舞台、後屏、大廳及簽名牆的前 8 組圖稿，其他點位請重新指定。繼續載入？'))return
  data.art=screens.map((p,i)=>i<8?data.art[i]:blank());data.format='pilot3d-2'
  }
+ if(data.format==='pilot3d-2'&&data.art.length===22)data.art.push(blank(),blank())
  if(data.format!=='pilot3d-2'||data.art.length!==screens.length||data.camera.length!==4||!data.camera.every(Number.isFinite))throw Error()
  let imgs=await Promise.all(data.art.map(s=>{if(!controls.every(([k,t,l,h])=>Number.isFinite(s[k])&&s[k]>=l&&s[k]<=h)||!['stretch','cover','contain'].includes(s.fit))throw Error();return decode(s.src)}))
  screens.forEach((p,i)=>{p.config=data.art[i];p.img=imgs[i];update(i)})
@@ -371,7 +429,11 @@ if(qa){
   while(auto&&n++<4000){loop(last+35,true);if(!free(x,z))valid=false}
   check(valid&&!auto&&hypot(x-routes[i].at(-1)[0],z-routes[i].at(-1)[1])<.001,(i?'外圈':'內穿')+' · '+n+' 步')
  }
- for(let j of [4,0,1,3,10]){
+ teleport(0,37,0);C.position.set(x,1.63,z);C.rotation.set(0,0,0);C.updateMatrixWorld()
+ v.onpointerdown;drag={i:1,m:false};v.onpointerup({pointerId:1,clientX:v.clientWidth*.5,clientY:v.clientHeight*.74})
+ for(let k=0;k<60;k++)loop(last+35,true)
+ check(z<36&&z>29,'點地前進')
+ for(let j of [4,0,1,3,10,22,23]){
   openPanel(j);face();C.position.set(x,1.63,z);C.rotation.set(pitch,-yaw,0,'YXZ');R.render(S,C)
   let c=canvas(320,180),g=c.getContext('2d');g.fillStyle='#00ff22';g.fillRect(0,0,320,180)
   let file=new File([await new Promise(r=>c.toBlob(r))],'test.png',{type:'image/png'}),dt=new DataTransfer();dt.items.add(file)

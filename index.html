@@ -6,7 +6,7 @@
 <canvas id=view></canvas>
 <header><div style="margin-right:auto"><small>LE PILOT　 /　 領航國際飯店 5F　·　實景材質版</small><div><strong>2027 天成旺年會</strong>　<span id=where class=wide></span></div></div>
 <button id=refOpen>現場對照</button><button id=desk class=wide>隱藏桌椅</button><button id=shot class=wide>擷取畫面</button><button id=design class=gold>更換圖稿</button><button id=more>專案</button></header>
-<div id=hint>拖曳環視　·　WASD 或方向鍵移動　·　點看板換圖</div>
+<div id=hint>點地面前進　·　拖曳環視　·　點看板換圖</div>
 <details id=radar open><summary>5F　即時位置</summary><canvas id=map width=400 height=536></canvas><small>點地圖移動 · 估算配置</small></details>
 <div id=pad><button data-key=q>↶</button><button data-key=w>↑</button><button data-key=e>↷</button><button data-key=a>←</button><button data-key=s>↓</button><button data-key=d>→</button></div>
 <nav class=glass id=nav><select id=jump aria-label="移動到"></select><button id=inner>▶ 內穿</button><button id=outer>▶ 外圈</button><button id=stop hidden class=gold>停止</button></nav>
@@ -15,7 +15,7 @@
 <p>圖稿顯示</p><select id=fit><option value=stretch>填滿畫面</option><option value=contain>等比例完整顯示</option><option value=cover>等比例裁切</option></select>
 <div id=sliders></div><button id=sync>同步到左右側屏</button><p>完成後請從「專案」匯出備份。</p></aside>
 <dialog id=project><div class=row><strong style="margin-right:auto">勘景專案</strong><button id=ok>關閉 ×</button></div>
-<p>拖曳畫面轉頭，WASD 平移，Q / E 轉身，Shift 加速。也可按住左下角方向鈕。自動導覽時可拖曳環視，按移動鍵即可接手。</p>
+<p>點擊地面前進，遇障礙停下。拖曳畫面轉頭，WASD 平移，Q / E 轉身，Shift 加速。也可按住左下角方向鈕。自動導覽時可拖曳環視，按移動鍵即可接手。</p>
 <div class=row><button id=save class=gold>匯出專案</button><label>載入專案<input id=load type=file accept=".json"></label><button id=photo>擷取畫面</button><button id=seats>切換桌椅</button></div>
 <p id=statusMsg></p><hr><small>場地與模型說明</small><p>桃園市中壢區領航北路一段 99 號 5 樓。依飯店簡報第 8、9 頁、勘景照片與影片重建，宴會廳約 49.12 × 47 公尺、挑高 6 公尺。183 桌為公版示意，門位、外廊、裝飾、看板與桌距依影像推估。內穿參照 17:52:50 影片，經紅幕旁入口、宴會廳中線至舞台。外圈參照 17:49:10 影片，沿大廳窗邊、雙門、迎賓長廊回大廳。方向依平面圖推定，未開放後勤區。僅供活動視覺預覽。</p><p>圖稿存在目前瀏覽器。換手機或電腦時，請先匯出 JSON，再於另一台裝置載入。圖稿僅套用至模擬場景。</p></dialog>
 <div id=loading>正在建立 5F 場景…</div>
@@ -40,4 +40,4 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
---><pre id=result hidden></pre><script type=module src="./tour.js"></script></html>
+--><pre id=result hidden></pre><script type=module src="./tour.js?v=lift1"></script></html>
