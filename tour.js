@@ -363,7 +363,7 @@ function refresh(){
  $('dims').textContent=p.img?'圖檔 '+p.img.width+' × '+p.img.height+(p.px&&(p.img.width!==p.px||p.img.height!==p.py)?' · 規格不同':''):'目前為活動示意稿'
  for(let [k] of controls){$(k).value=s[k];$(k+'Val').textContent=s[k]+'%'}
 }
-function openPanel(id){$("reference").hidden=true;stop();current=id;$('editor').hidden=false;refresh()}
+function openPanel(id){if(!qa&&$('design').disabled)return;$("reference").hidden=true;stop();current=id;$('editor').hidden=false;refresh()}
 $('design').onclick=()=>{openPanel(current);face()};$('which').onchange=e=>{openPanel(+e.target.value);face()};$('face').onclick=face
 $('closeEdit').onclick=()=>{$('editor').hidden=true;v.focus()}
 function apply(){update(current);dirty=true;persist()}
@@ -390,12 +390,113 @@ async function restore(data,manual){
  if(manual){if(chairs!==data.chairs)toggle();let [a,b,t,p]=data.camera;teleport(...nearest(a,b),t,p);persist()}
  refresh();dirty=true
 }
-function persist(){if(qa)return;
- $('statusMsg').textContent='請匯出專案備份。'
+const api='https://api.github.com/repos/hewenhao0913/pilot-2027-walk/contents/artwork.json'
+let baseline=null,localBackup=null,changed=false,saving=false
+const say=s=>{$('statusMsg').textContent=s;$('onlineState').textContent=s}
+function persist(){
+ if(qa)return
+ changed=true
+ say('目前只有這台裝置看得到修改。')
  if(!db)return
- let tr=db.transaction('art','readwrite');tr.objectStore('art').put(pack(),1);tr.oncomplete=()=>$('statusMsg').textContent='圖稿已存入此瀏覽器。'
+ let tr=db.transaction('art','readwrite')
+ tr.objectStore('art').put({...pack(),base:baseline?.revision},1)
+ tr.onabort=()=>say('本機空間不足，請先匯出專案。')
 }
-if(!qa)try{let req=indexedDB.open('PilotWalk2027v3',1);req.onupgradeneeded=()=>req.result.createObjectStore('art');req.onsuccess=()=>{db=req.result;let read=db.transaction('art').objectStore('art').get(1);read.onsuccess=()=>{if(read.result)restore(read.result,false).catch(()=>$('statusMsg').textContent='無法讀取上次圖稿')}}}catch{}
+function openDB(){return new Promise(done=>{
+ try{let req=indexedDB.open('PilotWalk2027v3',1);req.onupgradeneeded=()=>req.result.createObjectStore('art');req.onerror=()=>done(null);req.onblocked=()=>done(null);req.onsuccess=()=>{db=req.result;let r=db.transaction('art').objectStore('art').get(1);r.onsuccess=()=>done(r.result);r.onerror=()=>done(null)}}catch{done(null)}
+})}
+async function getJSON(path,headers={},sec=12){
+ let r=await fetch(path,{headers,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(sec*1000)})
+ if(!r.ok)throw Error('讀取失敗 '+r.status)
+ return r.json()
+}
+async function onlineArt(){
+ let data
+ try{data=await getJSON(api+'?ref=main',{Accept:'application/vnd.github.raw+json'},7)}
+ catch{data=await getJSON('./artwork.json?v='+Date.now())}
+ if(data.format!=='pilot3d-2'||!data.revision||data.art.length!==screens.length)throw Error('線上格式不符')
+ return data
+}
+function viewData(d){return {...pack(),art:d.art}}
+async function initializeArt(){
+ $('design').disabled=true
+ let read=openDB()
+ try{
+ let data=await onlineArt()
+ let draft=await read
+ if(!changed){
+ await restore(viewData(data),false)
+ baseline=data
+ if(draft&&(draft.base===data.revision||(!draft.base&&data.revision==='initial'))){
+ await restore(draft,false);say('已載入本機草稿，尚未公開。')
+ }else{
+ if(draft){localBackup=draft;$('recover').hidden=false}
+ say('線上版 · '+(data.revision==='initial'?'尚未發布自訂圖稿':new Date(data.revision).toLocaleString('zh-TW'))+(draft?'　專案可取回舊草稿。':''))
+ }
+ }else baseline=data
+ }catch{
+ say('無法載入線上圖稿，請重新整理。')
+ let draft=await read;if(draft&&!changed)await restore(draft,false).catch(()=>{})
+ }finally{$('design').disabled=false}
+}
+$('recover').onclick=async()=>{if(localBackup&&confirm('用先前的本機草稿取代目前預覽？不會改動公開網站。')){await restore(localBackup,false);persist()}}
+function diffIDs(){return screens.map((p,i)=>JSON.stringify(p.config)!==JSON.stringify(baseline.art[i])?i:-1).filter(i=>i>=0)}
+function review(){
+ if(!baseline){alert('尚未載入線上版本，請等候或重新整理。');return}
+ let ids=diffIDs()
+ if(!ids.length){alert('目前圖稿與線上版相同。');return}
+ $('changes').textContent=ids.map(i=>screens[i].name).join('、')
+ $('publishMsg').textContent=''
+ $('sendArt').disabled=false
+ $('publish').showModal()
+}
+$('publishEdit').onclick=$('publishProject').onclick=review
+$('cancelArt').onclick=()=>$('publish').close()
+$('publish').onclose=()=>{$('authArt').value=''}
+$('publish').oncancel=e=>{if(saving)e.preventDefault()}
+function artwork(){
+ return screens.map((p,i)=>{
+ let {src,fit,zoom,dx,dy,light}=p.config
+ if(src&&src!==baseline.art[i].src){
+ let img=p.img,sc=min(1,(i===3?8192:4096)/max(img.width,img.height),Math.sqrt(4600000/(img.width*img.height)))
+ let a=canvas(max(1,Math.round(img.width*sc)),max(1,Math.round(img.height*sc)))
+ a.getContext('2d').drawImage(img,0,0,a.width,a.height)
+ src=a.toDataURL('image/webp',.94)
+ if(!src.startsWith('data:image/'))throw Error('圖片轉換失敗，請縮小原圖。')
+ }
+ return {src,fit,zoom,dx,dy,light}
+ })
+}
+async function publishArt(key){
+ let headers={Authorization:'Bearer '+key,Accept:'application/vnd.github+json'}
+ let info=await fetch(api+'?ref=main',{headers,redirect:'error',cache:'no-store'})
+ if(!info.ok)throw Error('GitHub 讀取失敗，請檢查權杖和儲存庫權限。('+info.status+')')
+ let meta=await info.json()
+ if(!meta.sha)throw Error('無法確認線上版本。')
+ let before=meta.content?JSON.parse(atob(meta.content)):await getJSON(api+'?ref=main',{...headers,Accept:'application/vnd.github.raw+json'})
+ if(before.revision!==baseline.revision)throw Error('線上已有更新。請匯出草稿並重新整理，避免覆蓋他人修改。')
+ let next={format:'pilot3d-2',revision:new Date().toISOString(),art:artwork()}
+ let text=JSON.stringify(next)
+ if(text.length>24000000)throw Error('圖稿總量超過 24 MB，請縮小圖片再試。')
+ let res=await fetch(api,{method:'PUT',redirect:'error',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({message:'更新 5F 場地公開圖稿',sha:meta.sha,branch:'main',content:btoa(text)})})
+ if(!res.ok)throw Error([409,422].includes(res.status)?'版本衝突或檔案過大，請先備份草稿並重新整理。':'發布失敗，請確認權杖可寫入本專案。('+res.status+')')
+ baseline=next
+ screens.forEach((p,i)=>p.config={...next.art[i]})
+ changed=false
+ if(db)db.transaction('art','readwrite').objectStore('art').delete(1)
+ say('已公開儲存 · '+new Date(next.revision).toLocaleString('zh-TW'))
+}
+$('sendArt').onclick=async()=>{
+ if(saving)return
+ let token=$('authArt').value.trim();$('authArt').value=''
+ let msg=$('publishMsg')
+ if(!token.startsWith('github_pat_')){msg.textContent='請使用 GitHub fine-grained 權杖。';return}
+ saving=true;$('cancelArt').disabled=$('sendArt').disabled=true;msg.textContent='正在儲存至 GitHub…'
+ try{await publishArt(token);msg.textContent='已儲存到線上。其他人重新開啟原網址即可查看。若仍看到舊圖，請稍候再重新整理。'}
+ catch(err){msg.textContent=err.message;$('sendArt').disabled=false}
+ finally{token='';saving=false;$('cancelArt').disabled=false}
+}
+if(!qa)initializeArt()
 function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 $('more').onclick=()=>{stop();$('project').showModal()};$('ok').onclick=()=>$('project').close()
 $('save').onclick=()=>download(new Blob([JSON.stringify(pack())],{type:'application/json'}),'天成旺年會3D.json')
