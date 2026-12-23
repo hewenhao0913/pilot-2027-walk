@@ -253,17 +253,19 @@ for(let {geo,m,furniture,arr} of batches.values()){
 }
 batches.clear()
 
-let x=0,z=37,yaw=0,pitch=.025,chairs=true,auto=null,keys={},drag=null,last=0,dirty=true
+const exitPoint=[-27.08,64.52],exitYaw=Math.atan2(6.78,-5.59)
+let [x,z]=exitPoint,yaw=exitYaw,pitch=0,chairs=true,auto=null,keys={},drag=null,last=0,dirty=true
 const routes=[
-[[-22.1,68],[-22.1,51.4],[-20.5,50.8],[-1.4,50.8],[0,49.6],[0,44],[0,25],[0,8.2]],
-[[-20,66],[-15,66],[-13.8,72.8],[13.6,72.8],[16,68],[22.1,66],[22.1,51.6],[20,50],[-20,50],[-22.1,51.6],[-22.1,66],[-20,66]]]
+[exitPoint,[-22.1,66],[-22.1,51.4],[-20.5,50.8],[-1.4,50.8],[0,49.6],[0,44],[0,25],[0,8.2]],
+[exitPoint,[-20,66],[-15,66],[-13.8,72.8],[13.6,72.8],[16,68],[22.1,66],[22.1,51.6],[20,50],[-20,50],[-22.1,51.6],[-22.1,66],exitPoint]]
 let places=[['廳內入口',0,44,0],['中央紅毯',0,24,0],['主舞台前',0,8,0],['後方長屏',0,19,PI],['領航大廳',-12,73,PI/2],['西側入口',-22.1,67,0],['東側入口',22.1,67,0],['迎賓長廊',-20,50,PI/2],['紅幕入口',1,51,0],['西廊',-27,45,0],['東廊',27,12,PI]]
 places.push(['西側三部電梯',-23.1,67, -PI/2],['東側三部電梯',23.1,67,PI/2],['看板正面',-20.3,64.2,PI],['看板背面',-20.3,75.2,0])
+places.unshift(["左側電梯出口",...exitPoint,exitYaw])
 places.forEach(([name],i)=>$('jump').add(new Option('前往　'+name,i)))
 $('jump').onchange=e=>{let [,a,b,t]=places[e.target.value];teleport(a,b,t);e.target.blur()}
 function stop(){goal=hover=null;dirty=true;auto=null;$('stop').hidden=true;$('hint').hidden=true}
 function teleport(a,b,t,p=0){stop();x=a;z=b;yaw=t;pitch=p;dirty=true}
-function start(i){$("reference").hidden=true;$('editor').hidden=true;let path=routes[i];teleport(...path[0],i?1.57:0);auto={path,n:1,offset:0};$('stop').hidden=false;$('hint').hidden=false;$('hint').textContent=(i?'外圈':'內穿')+'導覽中 · 拖曳環視或按移動鍵接手'}
+function start(i){$("reference").hidden=true;$('editor').hidden=true;let path=routes[i];teleport(...path[0],exitYaw);$("jump").value=0;auto={hold:1.2,path,n:1,offset:0};$('stop').hidden=false;$('hint').hidden=false;$('hint').textContent=(i?'外圈':'內穿')+'導覽中 · 拖曳環視或按移動鍵接手'}
 $('inner').onclick=()=>start(0);$('outer').onclick=()=>start(1);$('stop').onclick=stop
 function free(a,b){
  if(abs(a)>29||b<.52||b>76.45)return false
@@ -338,9 +340,9 @@ v.onpointerup=e=>{if(drag?.i!==e.pointerId)return;let click=!drag.m;drag=null;if
  else{let dest=pointAt(e.clientX,e.clientY);stop();goal=dest}}
 function loop(now,testing=false){
  let dt=clamp((now-last)/1000,0,.08);last=now
- advance(dt);if(auto){
+ advance(dt);if(auto?.hold>0){auto.hold-=dt;dirty=true}else if(auto){
  let [a,b]=auto.path[auto.n],len=hypot(a-x,b-z),t=min(1,dt*1.85/max(len,.001)),heading=Math.atan2(a-x,z-b)+auto.offset
- yaw+=Math.atan2(sin(heading-yaw),cos(heading-yaw))*min(1,dt*4);x+=(a-x)*t;z+=(b-z)*t;if(t===1&&++auto.n===auto.path.length){if(auto.path===routes[0])yaw=0;stop()};dirty=true
+ yaw+=Math.atan2(sin(heading-yaw),cos(heading-yaw))*min(1,dt*4);x+=(a-x)*t;z+=(b-z)*t;if(t===1&&++auto.n===auto.path.length){yaw=auto.path===routes[0]?0:exitYaw;stop()};dirty=true
  }else{
  let f=+(keys.w||keys.arrowup||0)-(keys.s||keys.arrowdown||0),l=+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),turn=+!!keys.e-!!keys.q
  if(f||l||turn){yaw+=turn*dt*1.65;let speed=(keys.shift?7:3.1)*dt/max(1,hypot(f,l)),a=x+speed*(f*sin(yaw)+l*cos(yaw)),b=z+speed*(-f*cos(yaw)+l*sin(yaw));if(free(a,z))x=a;if(free(x,b))z=b;dirty=true}
@@ -424,8 +426,10 @@ $('refClose').onclick=()=>$('reference').hidden=true
 if(qa){
  const log=$('result');log.hidden=false;log.textContent='3D 功能測試 · '+innerWidth+' × '+innerHeight
  function check(b,s){log.textContent+='\n'+(b?'✓ ':'✗ ')+s;if(!b)throw Error(s)}
+ function entryOK(){C.position.set(x,1.63,z);C.rotation.set(pitch,-yaw,0,'YXZ');C.updateMatrixWorld();ray.setFromCamera(new T.Vector2(0,0),C);return x===exitPoint[0]&&z===exitPoint[1]&&ray.intersectObjects(S.children,false)[0]?.object.userData.id===22}
+ check(entryOK(),'左側電梯出口對準看板正面')
  for(let i=0;i<2;i++){
-  $(i?'outer':'inner').click();let n=0,valid=true
+  $(i?'outer':'inner').click();let n=0,valid=entryOK()
   while(auto&&n++<4000){loop(last+35,true);if(!free(x,z))valid=false}
   check(valid&&!auto&&hypot(x-routes[i].at(-1)[0],z-routes[i].at(-1)[1])<.001,(i?'外圈':'內穿')+' · '+n+' 步')
  }
@@ -443,7 +447,7 @@ if(qa){
   check(screens[j].img?.width===320&&pixel[1]>190&&pixel[0]<100,screens[j].name+' · PNG 換圖及畫面讀回')
   $('reset').click()
  }
- $('closeEdit').click();teleport(0,37,0);log.textContent+='\n測試完成 · 點此返回';log.onclick=()=>location.replace(location.pathname)
+ $('closeEdit').click();teleport(...exitPoint,exitYaw);log.textContent+='\n測試完成 · 點此返回';log.onclick=()=>location.replace(location.pathname)
 }
 
 }catch(err){let el=document.getElementById('loading');el.hidden=false;el.textContent='請用支援 WebGL 2 的瀏覽器開啟。'+err.message;console.error(err)}
