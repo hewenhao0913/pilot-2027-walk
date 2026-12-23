@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>天成旺年會 2027 • 領航國際飯店 3D</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#101c25;color:#fff;font:14px/1.5 system-ui;user-select:none}#view{width:100%;height:100dvh;display:block;touch-action:none;cursor:grab}header,.glass,aside,details,#hint{background:rgba(13,28,38,.93);box-shadow:0 5px 24px #0003;border:1px solid #ffffff24;border-radius:14px;backdrop-filter:blur(10px)}header,nav,.row{display:flex;align-items:center;gap:7px}header{position:absolute;top:14px;left:16px;right:16px;padding:10px 14px}strong{font-size:18px}small,#where{color:#f4d399;letter-spacing:1px}button,select,label{color:inherit;border:1px solid #ffffff25;border-radius:8px;padding:8px 12px;font:inherit;background:#ffffff0d;cursor:pointer;white-space:nowrap}button:hover,label:hover{background:#ffffff29}option{color:#132630;background:white}.gold,.gold:hover{background:#efcc91;color:#12222e;font-weight:600}#hint{position:absolute;top:95px;left:50%;transform:translateX(-50%);padding:7px 15px;text-align:center;pointer-events:none;max-width:90vw;width:max-content}details{position:absolute;left:16px;top:98px;padding:10px 13px}summary{cursor:pointer}#map{display:block;width:min(194px,27vh);margin:8px auto;cursor:crosshair}#pad{position:absolute;left:22px;bottom:32px;display:grid;grid-template-columns:repeat(3,46px);gap:4px;touch-action:none}#pad button{height:46px;font-size:19px;background:#102534db;touch-action:none}nav{position:absolute;bottom:20px;right:18px;padding:8px;max-width:calc(100vw - 200px);overflow:auto}aside{position:absolute;right:16px;top:94px;width:min(330px,94vw);max-height:calc(100dvh - 115px);overflow:auto;padding:16px}aside select,aside input[type=range]{width:100%;accent-color:#efcc91}p{color:#cbd6db;margin:12px 0}input[type=file],[hidden]{display:none!important}#preview{width:100%;height:105px;object-fit:contain;background:#08151e;margin:12px 0}.row{flex-wrap:wrap}#loading{position:fixed;inset:0;background:#102534;display:grid;place-items:center;padding:25px}dialog{background:#102534;color:white;border:0;border-radius:15px;width:min(520px,94vw)}dialog::backdrop{background:#0009}hr{border:0;border-top:1px solid #ffffff30;margin:16px 0}
+@media(max-width:860px){header{inset:6px 6px auto;padding:7px;gap:4px}strong{font-size:15px}button,select,label{padding:7px;font-size:13px}header small,.wide{display:none}details{top:62px;left:6px}#hint{top:auto;bottom:180px;font-size:12px}nav{bottom:5px;right:5px;max-width:calc(100vw - 10px)}#pad{bottom:65px;left:8px;grid-template-columns:repeat(3,37px)}#pad button{height:37px}aside{top:60px;right:5px;max-height:calc(100dvh - 68px)}}
+@media(max-width:540px){header strong{font-size:0}header strong:before{content:"天成 2027";font-size:13px}header button{padding:6px 5px;font-size:12px}} @media(max-width:860px){nav{padding:5px;gap:4px;bottom:max(5px,env(safe-area-inset-bottom))}#jump{min-width:0;max-width:34vw}#editor{max-height:52dvh;top:auto;bottom:0;left:0;width:100%;border-radius:14px 14px 0 0}#editor>.row:first-child{position:sticky;top:-16px;background:#102534;z-index:2}#preview{height:60px}#pad{bottom:calc(65px + env(safe-area-inset-bottom))}body:has(#editor:not([hidden])) #pad{display:none}body:has(#editor:not([hidden])) nav{display:none}body:has(#editor:not([hidden])) #view{height:48dvh}#hint{max-width:80vw;bottom:190px}}@media(max-height:500px){#editor{left:auto;right:0;top:52px;width:41vw;max-height:calc(100dvh - 52px)}body:has(#editor:not([hidden])) #view{width:59vw;height:100dvh}#hint{display:none}}#result{position:fixed;inset:15% 8% auto;background:#132c39;padding:12px;white-space:pre-wrap;z-index:30}</style>
+<canvas id=view></canvas>
+<header><div style="margin-right:auto"><small>LE PILOT　 /　 領航國際飯店 5F　·　實景材質版</small><div><strong>2027 天成旺年會</strong>　<span id=where class=wide></span></div></div>
+<button id=refOpen>現場對照</button><button id=desk class=wide>隱藏桌椅</button><button id=shot class=wide>擷取畫面</button><button id=design class=gold>更換圖稿</button><button id=more>專案</button></header>
+<div id=hint>拖曳環視　·　WASD 或方向鍵移動　·　點看板換圖</div>
+<details id=radar open><summary>5F　即時位置</summary><canvas id=map width=400 height=536></canvas><small>點地圖移動 · 估算配置</small></details>
+<div id=pad><button data-key=q>↶</button><button data-key=w>↑</button><button data-key=e>↷</button><button data-key=a>←</button><button data-key=s>↓</button><button data-key=d>→</button></div>
+<nav class=glass id=nav><select id=jump aria-label="移動到"></select><button id=inner>▶ 內穿</button><button id=outer>▶ 外圈</button><button id=stop hidden class=gold>停止</button></nav>
+<aside id=reference hidden style="width:min(405px,92vw)"><div class=row><small id=refTitle style="margin-right:auto"></small><button id=refClose>×</button></div><img id=refPic style="display:block;width:100%;margin:10px 0;border-radius:7px"><div class=row><button id=prevRef>‹</button>影片參考角度 · 約略位置<button id=nextRef>›</button></div></aside><aside id=editor hidden><div class=row><strong style="margin-right:auto">場景圖稿</strong><button id=closeEdit>完成 ×</button></div><p>選擇位置，或直接點場景中的畫面。</p><select id=which></select><img id=preview><div id=px></div><p id=dims></p>
+<div class=row><label class=gold>選擇圖片<input type=file id=upload accept="image/jpeg,image/png,image/webp"></label><button id=face>正面查看</button><button id=reset>還原</button></div>
+<p>圖稿顯示</p><select id=fit><option value=stretch>填滿畫面</option><option value=contain>等比例完整顯示</option><option value=cover>等比例裁切</option></select>
+<div id=sliders></div><button id=sync>同步到左右側屏</button><p>完成後請從「專案」匯出備份。</p></aside>
+<dialog id=project><div class=row><strong style="margin-right:auto">勘景專案</strong><button id=ok>關閉 ×</button></div>
+<p>拖曳畫面轉頭，WASD 平移，Q / E 轉身，Shift 加速。也可按住左下角方向鈕。自動導覽時可拖曳環視，按移動鍵即可接手。</p>
+<div class=row><button id=save class=gold>匯出專案</button><label>載入專案<input id=load type=file accept=".json"></label><button id=photo>擷取畫面</button><button id=seats>切換桌椅</button></div>
+<p id=statusMsg></p><hr><small>場地與模型說明</small><p>桃園市中壢區領航北路一段 99 號 5 樓。依飯店簡報第 8、9 頁、勘景照片與影片重建，宴會廳約 49.12 × 47 公尺、挑高 6 公尺。183 桌為公版示意，門位、外廊、裝飾、看板與桌距依影像推估。內穿參照 17:52:50 影片，經紅幕旁入口、宴會廳中線至舞台。外圈參照 17:49:10 影片，沿大廳窗邊、雙門、迎賓長廊回大廳。方向依平面圖推定，未開放後勤區。僅供活動視覺預覽。</p><p>圖稿存在目前瀏覽器。換手機或電腦時，請先匯出 JSON，再於另一台裝置載入。圖稿僅套用至模擬場景。</p></dialog>
+<div id=loading>正在建立 5F 場景…</div>
+<!--The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+--><pre id=result hidden></pre><script type=module src="./tour.js"></script></html>
