@@ -288,7 +288,7 @@ function detail(x,z){$('jump').title='目前位置 '+x.toFixed(1)+' / '+z.toFixe
 
 const designs={}
 await Promise.all(['gala','photo-in','history-out','honors-out','portrait'].map(async file=>{
- const img=new Image();img.src='./'+file+(file==='gala'?'.png':'.jpg')
+ const img=new Image();img.src='./'+({gala:'stage13','photo-in':'photo13','history-out':'history13'}[file]||file)+'.jpg'
  try{await img.decode();designs[file]=img}catch{console.warn('圖稿載入失敗',file)}
 }))
 const brand=new Image()
@@ -318,15 +318,7 @@ function panel(name,x,y,z,w,h,a,px=0,py=0,sub='天成醫療體系',distance=0){
  if(supplied){
  let scale=min(1,(small?1536:3968)/max(supplied.width,supplied.height))
  base.width=Math.round(scale*supplied.width);base.height=Math.round(scale*supplied.height)
- if(id===0){
- const w=base.width,h=base.height
- base.width=Math.round(h*ratio)
- const edge=(base.width-w)/2
- const sw=supplied.width,sh=supplied.height,strip=sw*.052,band=w*.052
- g.drawImage(supplied,0,0,strip,sh,0,0,edge+band+.5,h)
- g.drawImage(supplied,sw-strip,0,strip,sh,base.width-edge-band-.5,0,edge+band+.5,h)
- g.drawImage(supplied,strip,0,sw-2*strip,sh,edge+band,0,w-2*band,h)
- }else g.drawImage(supplied,0,0,base.width,base.height)
+ g.drawImage(supplied,0,0,base.width,base.height)
  }
  screens.push({supplied:!!supplied,name,x,y,z,w,h,a,normal,px,py,base,mesh,distance:distance||max(3,w*.93),config:blank()})
  $('which').add(new Option(name,id));update(id)
