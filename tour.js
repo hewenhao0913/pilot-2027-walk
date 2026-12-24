@@ -92,7 +92,13 @@ function banquet(x,z,n){
  }
 }
 
-add(0,-.09,38,60,.16,80,tiles);add(0,-.02,23.5,49.12,.04,47,carpet)
+function slab(x1,x2,z1,z2){
+ const geo=new T.BoxGeometry(),uv=geo.attributes.uv,p=geo.attributes.position
+ for(let i=0;i<p.count;i++)uv.setXY(i,((x2-x1)*(p.getX(i)+.5)+x1+30)/60,1-((z2-z1)*(p.getZ(i)+.5)+z1+2)/80)
+ add((x1+x2)/2,-.09,(z1+z2)/2,x2-x1,.16,z2-z1,tiles,0,geo)
+}
+slab(-30,30,-2,63.28);slab(-30,30,66.46,78);slab(-30,-12.46,63.28,66.46);slab(-5.3,30,63.28,66.46)
+add(0,-.02,23.5,49.12,.04,47,carpet)
 add(0,6.15,38,60,.3,80,dark);add(0,6.05,23.5,49.12,.1,47,cream)
 wall(0,-.2,59,.4,wallMat);wall(0,77,59,.3,dark)
 for(let s of [-1,1]){
@@ -138,7 +144,78 @@ for(let i=-23;i<=23;i+=2){
 }
 for(let i=-24;i<=24;i+=2)for(let z of [63.6,66,68.5,71,73.5,76])cyl(i,5.94,z,.116,.16,warm)
 wall(0,58.8,36,8.05,wood)
-wall(0,66.78,26.38,7.86,stone)
+// West landing. Leave a real opening below the top comb plates.
+wall(1.75,66.78,22.88,7.86,stone)
+walls.push([-11.44,66.78,1.75,3.93])
+add(-11.44,4.8,66.78,3.5,2.4,7.86,stone)
+add(-11.44,1.7,63.03,3.5,3.8,.39,wood)
+add(-11.44,1.7,66.74,3.5,3.8,.38,wood)
+add(-11.44,1.7,70.5,3.5,3.8,.42,stone)
+add(-9.73,-.55,65, .1,8,3.6,'#3e302a')
+for(let z of [63.24,66.5,66.97,70.21])add(-13.2,1.8,z,.08,3.6,.072,metal)
+add(-13.2,3.57,64.87,.08,.085,3.3,metal)
+const frosted=painted(96,256,(g,w,h)=>{
+ let a=g.createLinearGradient(0,0,0,h)
+ for(let [i,c] of [[0,'#463f38'],[.31,'#a49a83'],[.52,'#c4d8cf'],[.81,'#a0b8b3'],[1,'#666960']])a.addColorStop(i,c)
+ g.fillStyle=a;g.fillRect(0,0,w,h)
+},1,1,16)
+for(let s of [-1,1]){
+ add(-12.44,1.69,68.59+s*.8,.1,3.4,1.58,frosted)
+ add(-12.54,1.2,68.59+s*.12,.055,.64,.038,metal)
+}
+add(-12.43,3.46,68.59,.14,.24,3.3,dark)
+const glassSide=new T.MeshPhongMaterial({color:0x88a6aa,transparent:true,opacity:.49,shininess:65,depthWrite:false})
+const tread=painted(256,128,(g,w,h)=>{g.fillStyle='#423f40';g.fillRect(0,0,w,h);g.fillStyle='#898889';for(let i=0;i<h;i+=4)g.fillRect(0,i,w,1)},1,1,13)
+function diagonal(x,y,z,w,h,d,c){
+ const geo=new T.BoxGeometry();geo.rotateZ(0)
+ const mesh=new T.Mesh(geo,mat(c));mesh.position.set(x,y,z);mesh.scale.set(w,h,d);mesh.rotation.z=-Math.atan(.52);S.add(mesh)
+}
+for(let z of [64.09,65.65]){
+ add(-13.17,.004,z,1.45,.026,1.49,tread)
+ add(-12.46,.024,z,.067,.018,1.04,'#f8ca55')
+ for(let i=0;i<21;i++){
+ let x=-12.30+i*.33,y=-i*.1716
+ add(x,y-.108,z,.33,.2,1.12,tread)
+ add(x-.15,y-.004,z,.022,.012,1.12,'#e4b13f')
+ }
+ for(let s of [-1,1]){
+ let a=z+s*.63
+ add(-13.34,.46,a,2.1,.89,.064,glassSide)
+ add(-13.34,.94,a,2.1,.085,.11,'#211e1d')
+ add(-13.34,.15,a,2.1,.28,.14,'#71695e')
+ add(-13.34,.84,a,2.1,.036,.08,'!#dbfaff')
+ for(let i=0;i<12;i++){
+ let t=PI*i/12
+ add(-14.39-.38*sin(t),.56+.38*cos(t),a,.115,.109,.11,dark)
+ }
+ add(-14.38,.38,a,.28,.73,.14,'#564c44')
+ add(-14.533,.47,a,.05,.09,.083,z<65?'!#73ffbf':'!#ff6654')
+ for(let [y,h,d,c] of [[.44,.79,.055,glassSide],[.94,.095,.11,dark],[.84,.035,.07,'!#cdf8ff'],[.14,.25,.15,metal]])diagonal(-8.9,y-1.768,a,7.68,h,d,c)
+ }
+}
+walls.push([-14.01,64.88,.62,1.54])
+for(let z of [64,65.72,68.5,69.55])cyl(-12.45,3.56,z,.14,.085,warm)
+// Pleated gold check-in linen, two check-in stations
+const linen=painted(512,192,(g,w,h)=>{
+ for(let x=0;x<w;x++){
+ let a=x*PI*2/32,b=.78+.155*cos(a)+.074*sin(2*a)
+ g.fillStyle='rgb('+[249,199,112].map(v=>Math.round(v*b)).join(',')+')';g.fillRect(x,0,1,h)
+ }shade(g,w,h)
+},2,1,14)
+wall(-16.65,64.26,3.43,.82,linen,.735)
+add(-16.65,.753,64.26,3.49,.06,.879,'#ecc278')
+add(-16.65,.694,64.26,3.51,.086,.888,'#cea055')
+add(-16.65,.657,64.26,3.514,.012,.89,'#ffe2a0')
+const reg=painted(640,220,(g,w,h)=>{g.fillStyle='#732139';g.fillRect(0,0,w,h);g.strokeStyle='#f6d08d';g.lineWidth=6;g.strokeRect(8,8,w-16,h-16);g.fillStyle='#ffebc2';g.font='bold 114px sans-serif';g.textAlign='center';g.fillText('報到簽到',320,151)},1,1)
+add(-16.65,.919,64.45,.68,.234,.023,reg)
+add(-16.65,.8,64.45,.74,.033,.15,metal)
+for(let x of [-17.55,-15.75]){
+ add(x,.795,64.4,.36,.022,.24,'#754736')
+ add(x,.811,64.4,.34,.012,.221,'#fff9f0')
+ for(let i=-3;i<=3;i++)add(x,.819,64.4+i*.026,.31,.002,.002,'#6e695a')
+ add(x+.22,.797,64.4,.014,.015,.158,'#212633',.22)
+}
+
 add(0,2.98,70.76,15.1,5.95,.15,wallMat)
 wall(0,71.1,13.8,.77,'#43352d',1.03);add(0,1.06,71.1,14,.09,.89,metal)
 const logo=painted(768,256,(g,w,h)=>{g.fillStyle='#807464';g.fillRect(0,0,w,h);g.textAlign='center';g.fillStyle='#fff8e2';g.font='italic 92px serif';g.fillText('Le Pilot',384,117);g.font='43px system-ui';g.fillText('領 航 國 際 飯 店',384,197)})
@@ -168,14 +245,20 @@ for(let s of [-1,1]){
  }
  for(let i of [0,1]){let x=s*(19.91+i*3.05);add(x,3,62.82,.14,6,.2,dark)}
  wall(s*18.82,62.85,1.64,.27,wood);wall(s*23.87,62.85,1.78,.27,wood)
- add(s*21.32,4.55,62.85,3.56,2.9,.28,wood);wall(s*21.25,62.85,.15,.27,dark,3.2)
+ add(s*21.32,4.55,62.85,3.56,2.9,.28,wood);
  add(s*21.3,3.29,63.04,.54,.24,.08,'!#72ffcc')
  for(let x of [19.73,22.87])add(x*s,1.54,62.11,.095,3.07,1.45,wood)
  for(let z of [3,14,19,30,36,40])for(let y of [4.38,5.07]){
  add(s*24.37,y,z,.19,.396,.396,metal,0,vent);add(s*24.26,y,z,.038,.32,.32,dark,0,vent)
  for(let j=-2;j<=2;j++)add(s*24.23,y+j*.054,z,.022,.018,.253,'#cabda9')}
  for(let z of [8,25,44.5]){add(s*24.34,3.56,z,.065,.2,.55,'!#66d595')}
- for(let z of [56,59])add(17.96*s,2.28,z,.31,4.56,.31,dark)
+ for(let z of [56,59]){
+ add(18.025*s,2.28,z,.075,4.56,.17,'#4a342c')
+ add(18.085*s,1.93,z,.115,.72,.23,metal)
+ add(18.16*s,1.93,z,.085,.61,.18,'!#fff3c9')
+ for(let a of [-1,1])add(18.165*s,1.93+a*.31,z,.11,.028,.196,metal)
+ add(18.22*s,1.93,z,.006,2.05,1.44,glow)
+}
  for(let x of [2,6,10,14]){add(x*s,3,54.65,3.53,5.96,.14,wallMat);add(x*s,.57,54.55,3.59,1.13,.155,wood);add(x*s+1.76,2.93,54.53,.062,5.85,.048,warm)}
 }
 const doors=[-20.6,-7.32,0,9.55,20.6]
@@ -205,6 +288,11 @@ for(let x of [-5,5]){let l=new T.PointLight(0xb8a1ff,38,11,1.65);l.position.set(
 for(let x of [-15,0,15]){let l=new T.PointLight(0xffdfb4,17,10,1.7);l.position.set(x,4,50);S.add(l)}
 function detail(x,z){$('jump').title='目前位置 '+x.toFixed(1)+' / '+z.toFixed(1)}
 
+const designs={}
+await Promise.all(['photo-in','portrait'].map(async file=>{
+ const img=new Image();img.src='./'+file+'.jpg'
+ try{await img.decode();designs[file]=img}catch{console.warn('圖稿載入失敗',file)}
+}))
 const brand=new Image()
 brand.src='./tenchen.png'
 await brand.decode().catch(()=>{})
@@ -228,14 +316,20 @@ function panel(name,x,y,z,w,h,a,px=0,py=0,sub='天成醫療體系',distance=0){
  }else word(sub,.12,.22);
  word('2027',.21,.43);word('天成旺年會',.25,.67);g.restore()
  }
- screens.push({name,x,y,z,w,h,a,normal,px,py,base,mesh,distance:distance||max(3,w*.93),config:blank()})
+ const supplied=designs[id===8?'photo-in':id===22?'history-out':id===23?'honors-out':id>=10&&id<=21?'portrait':'']
+ if(supplied){
+ let scale=min(1,(small?1536:3968)/max(supplied.width,supplied.height))
+ base.width=Math.round(scale*supplied.width);base.height=Math.round(scale*supplied.height)
+ g.drawImage(supplied,0,0,base.width,base.height)
+ }
+ screens.push({supplied:!!supplied,name,x,y,z,w,h,a,normal,px,py,base,mesh,distance:distance||max(3,w*.93),config:blank()})
  $('which').add(new Option(name,id));update(id)
 }
 function blank(){return {src:'',fit:'stretch',zoom:100,dx:0,dy:0,light:100}}
 function update(id){
  if(screens[id].retired)return
  let p=screens[id],s=p.config,img=p.img||p.base,ratio=p.px?p.px/p.py:p.w/p.h
- let W=min(R.capabilities.maxTextureSize,small?(ratio>10?4096:ratio>1?(p.img?2048:900):(p.img?768:480)):8192,ratio>10?8192:ratio>1?max(1800,min(4096,img.width)):1200),H=Math.round(W/ratio)
+ let W=min(R.capabilities.maxTextureSize,small?(p.supplied&&!p.img&&ratio>1?1536:ratio>10?4096:ratio>1?(p.img?2048:900):(p.img?768:480)):8192,ratio>10?8192:ratio>1?max(1800,min(4096,img.width)):1200),H=Math.round(W/ratio)
  let a=p.buf||(p.buf=canvas(W,H));a.width=W;a.height=H;let g=a.getContext('2d')
  g.fillStyle='#090911';g.fillRect(0,0,W,H)
  let scale=(s.fit==='cover'?max:min)(W/img.width,H/img.height),w=(s.fit==='stretch'?W:img.width*scale)*s.zoom/100,h=(s.fit==='stretch'?H:img.height*scale)*s.zoom/100
@@ -248,11 +342,11 @@ panel('後方長條 LED',0,4.86,46.72,48.64,1.92,PI,15792,624,'天成醫療體�
 screens.push({retired:true,config:blank()}) // 保留舊專案索引，不建立電梯對面的背板
 panel('電梯旁橫屏',-27.77,4.12,67.1,3.05,1.68,PI/2,0,0,'活動資訊',5.1)
 screens.push({retired:true,config:blank()}) // 保留舊專案索引，不建立電梯對面的背板
-panel('東端簽名背板',24.12,1.48,56.6,5.45,2.96,-PI/2,0,0,'貴賓簽到',5.15)
+screens.push({retired:true,config:blank()})
 panel('西端互動背板',-24.12,1.48,56.6,5.45,2.96,PI/2,0,0,'互動拍照',5.15)
 panel('東側大廳橫屏',27.77,4.12,67.1,3.05,1.68,-PI/2,0,0,'活動資訊',5.1)
-for(let u of [-23,-18.4,-10.2,-2.6,5.25,11.5,18.4,23])panel('廳門直屏 '+(u<0?'西':'東')+abs(u).toFixed(1)+'m',u,1.8,47.33,.83,1.3,0,0,0,'宴會廳',2.75)
-for(let u of [-15.2,-8.2,8.2,15.2])panel('包廂側直屏 '+(u<0?'西':'東')+abs(u).toFixed(1)+'m',u,1.84,54.55,.83,1.3,PI,0,0,'迎賓接待',2.8)
+for(let u of [-23,-18.4,-10.2,-2.6,5.25,11.5,18.4,23])panel('廳門直屏 '+(u<0?'西':'東')+abs(u).toFixed(1)+'m',u,1.8,47.33,.735,1.306,0,0,0,'宴會廳',2.75)
+for(let u of [-15.2,-8.2,8.2,15.2])panel('包廂側直屏 '+(u<0?'西':'東')+abs(u).toFixed(1)+'m',u,1.84,54.55,.735,1.306,PI,0,0,'迎賓接待',2.8)
 wall(-20.3,70.3,7.7,.24,dark,3.18)
 panel('西側獨立看板・正面',-20.3,1.61,70.11,7.52,3.04,PI,0,0,'迎賓接待區',5.9)
 panel('西側獨立看板・背面',-20.3,1.61,70.49,7.52,3.04,0,0,0,'領航大廳',4.68)
@@ -266,7 +360,7 @@ let [x,z]=exitPoint,yaw=exitYaw,pitch=0,chairs=true,auto=null,keys={},drag=null,
 const routes=[
 [exitPoint,[-22.1,66],[-22.1,51.4],[-20.5,50.8],[-1.4,50.8],[0,49.6],[0,44],[0,25],[0,8.2]],
 [exitPoint,[-20,66],[-15,66],[-13.8,72.8],[13.6,72.8],[16,68],[22.1,66],[22.1,51.6],[20,50],[-20,50],[-22.1,51.6],[-22.1,66],exitPoint]]
-let places=[['廳內入口',0,44,0],['中央紅毯',0,24,0],['主舞台前',0,8,0],['後方長屏',0,19,PI],['領航大廳',-12,73,PI/2],['西側入口',-22.1,67,0],['東側入口',22.1,67,0],['迎賓長廊',-20,50,PI/2],['紅幕入口',1,51,0],['西廊',-27,45,0],['東廊',27,12,PI]]
+let places=[['廳內入口',0,44,0],['中央紅毯',0,24,0],['主舞台前',0,8,0],['後方長屏',0,19,PI],['領航大廳',-12,73,PI/2],['西側入口',-22.1,67,0],['簽到桌與手扶梯',-22.72,66.56,1.32],['東側入口',22.1,67,0],['迎賓長廊',-20,50,PI/2],['紅幕入口',1,51,0],['西廊',-27,45,0],['東廊',27,12,PI]]
 places.push(['西側三部電梯',-23.1,67, -PI/2],['東側三部電梯',23.1,67,PI/2],['看板正面',-20.3,64.2,PI],['看板背面',-20.3,75.2,0])
 places.unshift(["左側電梯出口",...exitPoint,exitYaw])
 places.forEach(([name],i)=>$('jump').add(new Option('前往　'+name,i)))
@@ -368,7 +462,7 @@ function face(){
 function refresh(){
  let p=screens[current],s=p.config;$('which').value=current;$('fit').value=s.fit
  $('preview').src=s.src||p.base.toDataURL('image/jpeg',.8);$('px').textContent=p.px?'飯店規格 '+p.px+' × '+p.py+' px':'估計 '+p.w+' × '+p.h+' m'
- $('dims').textContent=p.img?'圖檔 '+p.img.width+' × '+p.img.height+(p.px&&(p.img.width!==p.px||p.img.height!==p.py)?' · 規格不同':''):'目前為活動示意稿'
+ $('dims').textContent=p.img?'圖檔 '+p.img.width+' × '+p.img.height+(p.px&&(p.img.width!==p.px||p.img.height!==p.py)?' · 規格不同':''):p.supplied?'目前為旺年會完稿':'目前為活動示意稿'
  for(let [k] of controls){$(k).value=s[k];$(k+'Val').textContent=s[k]+'%'}
 }
 function openPanel(id){if(screens[id]?.retired)return;if(!qa&&$('design').disabled)return;$("reference").hidden=true;stop();current=id;$('editor').hidden=false;refresh()}
@@ -580,7 +674,7 @@ const refs=[
 ['西側入口','17:52:50 · 00:17',-22.1,61,0,0],
 ['迎賓長廊','17:52:50 · 00:27',-15,50.8,PI/2,0],
 ['紅幕旁廳門','17:52:50 · 00:36',-1.05,49.4,.95,0],
-['東側簽名牆','17:49:10 · 01:18',20,60.7,.79,0]]
+['東側迎賓區','17:49:10 · 01:18',20,60.7,.79,0]]
 let refIndex=0
 function compare(i){
  refIndex=(i+refs.length)%refs.length
