@@ -1,7 +1,7 @@
 try{
 const qa=location.hash==='#check'
 const T=await import('./three.module.js')
-const photos=await Promise.all(Array.from([0,1,6,7,8,10],async(i)=>{let src='./p'+i+'.jpg';if(i>1)return {src};let img=new Image();img.src=src;await img.decode();return img}))
+const photos=await Promise.all(Array.from([0,1,6,7,8,10],async(i)=>{let src='./p'+i+'.jpg';if(i!==0)return {src};let img=new Image();img.src=src;await img.decode();return img}))
 
 const $=id=>document.getElementById(id),PI=Math.PI,TAU=PI*2,{sin,cos,hypot,abs,min,max}=Math,clamp=(v,l,h)=>max(l,min(h,v))
 const small=matchMedia("(pointer:coarse)").matches||innerWidth<860;const R=new T.WebGLRenderer({canvas:$('view'),antialias:!small,preserveDrawingBuffer:true}),S=new T.Scene(),C=new T.PerspectiveCamera(69,1,.045,150)
@@ -278,8 +278,6 @@ for(let x of [...doors,25.66]){
 }
 add(0,4.86,47,49.12,2.1,.4,dark)
 for(let x of [-14.5,14.5]){add(x,3,47.19,5.95,5.95,.03,stone);add(x,.54,47.22,5.95,1.08,.035,wood);for(let s of [-1,1])add(x+2.96*s,3,47.23,.064,5.9,.05,warm)}
-const curtain=painted(760,740,(g,w,h)=>{let a=photos[1];g.drawImage(a,0,0,a.width,a.height,0,0,w,h)})
-add(2.99,1.66,47.26,3.56,3.32,.09,curtain)
 for(let x of [-8.42,8.42]){
  for(let y of [.55,1.15,1.75,2.35,2.95]){cyl(x,y,1.96,.32,.39,dark);add(x,y,2.14,.21,.21,.042,'!#bba2ff')}
 }
@@ -360,7 +358,7 @@ let [x,z]=exitPoint,yaw=exitYaw,pitch=0,chairs=true,auto=null,keys={},drag=null,
 const routes=[
 [exitPoint,[-22.1,66],[-22.1,51.4],[-20.5,50.8],[-1.4,50.8],[0,49.6],[0,44],[0,25],[0,8.2]],
 [exitPoint,[-20,66],[-15,66],[-13.8,72.8],[13.6,72.8],[16,68],[22.1,66],[22.1,51.6],[20,50],[-20,50],[-22.1,51.6],[-22.1,66],exitPoint]]
-let places=[['廳內入口',0,44,0],['中央紅毯',0,24,0],['主舞台前',0,8,0],['後方長屏',0,19,PI],['領航大廳',-12,73,PI/2],['西側入口',-22.1,67,0],['簽到桌與手扶梯',-22.72,66.56,1.32],['東側入口',22.1,67,0],['迎賓長廊',-20,50,PI/2],['紅幕入口',1,51,0],['西廊',-27,45,0],['東廊',27,12,PI]]
+let places=[['廳內入口',0,44,0],['中央紅毯',0,24,0],['主舞台前',0,8,0],['後方長屏',0,19,PI],['領航大廳',-12,73,PI/2],['西側入口',-22.1,67,0],['簽到桌與手扶梯',-22.72,66.56,1.32],['東側入口',22.1,67,0],['迎賓長廊',-20,50,PI/2],['中央廳門',1,51,0],['西廊',-27,45,0],['東廊',27,12,PI]]
 places.push(['西側三部電梯',-23.1,67, -PI/2],['東側三部電梯',23.1,67,PI/2],['看板正面',-20.3,64.2,PI],['看板背面',-20.3,75.2,0])
 places.unshift(["左側電梯出口",...exitPoint,exitYaw])
 places.forEach(([name],i)=>$('jump').add(new Option('前往　'+name,i)))
@@ -673,7 +671,7 @@ new ResizeObserver(()=>{resize();dirty=true}).observe(v);loop(0);$('loading').hi
 const refs=[
 ['西側入口','17:52:50 · 00:17',-22.1,61,0,0],
 ['迎賓長廊','17:52:50 · 00:27',-15,50.8,PI/2,0],
-['紅幕旁廳門','17:52:50 · 00:36',-1.05,49.4,.95,0],
+['中央廳門','17:52:50 · 00:36',-1.05,49.4,.95,0],
 ['東側迎賓區','17:49:10 · 01:18',20,60.7,.79,0]]
 let refIndex=0
 function compare(i){
