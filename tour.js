@@ -287,7 +287,7 @@ for(let x of [-15,0,15]){let l=new T.PointLight(0xffdfb4,17,10,1.7);l.position.s
 function detail(x,z){$('jump').title='目前位置 '+x.toFixed(1)+' / '+z.toFixed(1)}
 
 const designs={}
-await Promise.all(['photo-in','portrait'].map(async file=>{
+await Promise.all(['photo-in','history-out','honors-out','portrait'].map(async file=>{
  const img=new Image();img.src='./'+file+'.jpg'
  try{await img.decode();designs[file]=img}catch{console.warn('圖稿載入失敗',file)}
 }))
@@ -345,9 +345,9 @@ panel('西端互動背板',-24.12,1.48,56.6,5.45,2.96,PI/2,0,0,'互動拍照',5.
 panel('東側大廳橫屏',27.77,4.12,67.1,3.05,1.68,-PI/2,0,0,'活動資訊',5.1)
 for(let u of [-23,-18.4,-10.2,-2.6,5.25,11.5,18.4,23])panel('廳門直屏 '+(u<0?'西':'東')+abs(u).toFixed(1)+'m',u,1.8,47.33,.735,1.306,0,0,0,'宴會廳',2.75)
 for(let u of [-15.2,-8.2,8.2,15.2])panel('包廂側直屏 '+(u<0?'西':'東')+abs(u).toFixed(1)+'m',u,1.84,54.55,.735,1.306,PI,0,0,'迎賓接待',2.8)
-wall(-20.3,70.3,7.7,.24,dark,3.18)
-panel('西側獨立看板・正面',-20.3,1.61,70.11,7.52,3.04,PI,0,0,'迎賓接待區',5.9)
-panel('西側獨立看板・背面',-20.3,1.61,70.49,7.52,3.04,0,0,0,'領航大廳',4.68)
+wall(-20.3,70.3,7.7,.24,dark,3.35)
+panel('西側獨立看板・正面（靠櫃檯）',-20.3,1.68,70.11,7.52,3.22,PI,0,0,'迎賓接待區',5.9)
+panel('西側獨立看板・背面（靠外窗）',-20.3,1.68,70.49,7.52,3.22,0,0,0,'領航大廳',4.68)
 for(let {geo,m,furniture,arr} of batches.values()){
  let inst=new T.InstancedMesh(geo,m,arr.length);arr.forEach((a,i)=>inst.setMatrixAt(i,a));S.add(inst);if(furniture)furn.push(inst)
 }
